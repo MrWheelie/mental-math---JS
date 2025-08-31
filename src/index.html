@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="sv" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Huvudräkning – Träna & Levla</title>
+  <meta name="description" content="Ett roligt, interaktivt spel för att bli snabb på huvudräkning: fyra räknesätt + procent, nivåer, tips och inställningar." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="app-header" role="banner">
+    <h1>Huvudräkning – Träna & Levla</h1>
+    <nav class="tabs" aria-label="Huvudnavigering">
+      <button class="tab-btn is-active" data-tab="play" aria-controls="tab-play" aria-selected="true">Spela</button>
+      <button class="tab-btn" data-tab="learn" aria-controls="tab-learn">Instruktioner</button>
+      <button class="tab-btn" data-tab="settings" aria-controls="tab-settings">Inställningar</button>
+    </nav>
+  </header>
+
+  <main id="app" class="container" role="main">
+    <!-- PLAY TAB -->
+    <section id="tab-play" class="tab-panel is-active" tabindex="0">
+      <div class="hud">
+        <div class="stat">
+          <span class="label">Poäng</span>
+          <span id="score" class="value">0</span>
+        </div>
+        <div class="stat">
+          <span class="label">Streak</span>
+          <span id="streak" class="value">0🔥</span>
+        </div>
+        <div class="stat">
+          <span class="label">Nivå</span>
+          <span id="level" class="value">1</span>
+        </div>
+        <div class="stat" id="timerWrap" hidden>
+          <span class="label">Tid</span>
+          <span id="timer" class="value">—</span>
+        </div>
+      </div>
+
+      <div class="card question-card" aria-live="polite">
+        <div class="chips" id="chips"></div>
+        <div id="question" class="question" aria-label="Aktuell uppgift">Klicka Start</div>
+        <form id="answerForm" autocomplete="off">
+          <label class="sr-only" for="answer">Ditt svar</label>
+                     <input id="answer" inputmode="decimal" pattern="[0-9,.\-]*" class="answer-input" placeholder="Skriv svaret här…" />
+          <button type="submit" class="btn primary">Svara ↵</button>
+        </form>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <div class="controls">
+          <button id="btnHint" class="btn ghost">Visa tips 💡</button>
+          <button id="btnSkip" class="btn ghost">Hoppa över ↷</button>
+          <button id="btnStart" class="btn">Start ▶</button>
+
+        </div>
+        <div class="progress">
+          <div id="progressBar" class="progress-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="card" id="tipCard" hidden>
+        <h3>Tips för just den här uppgiften</h3>
+        <div id="tipContent"></div>
+      </div>
+
+      <div class="card" id="sessionSummary" hidden>
+        <h3>Sammanfattning</h3>
+        <ul id="summaryList"></ul>
+        <button id="btnPlayAgain" class="btn">Spela igen 🔁</button>
+      </div>
+    </section>
+
+    <!-- LEARN TAB -->
+    <section id="tab-learn" class="tab-panel" tabindex="0" hidden>
+      <div class="card">
+        <h2>🎯 Huvudräknings-tips för superhjältar!</h2>
+        <p class="intro-text">
+          Vill du bli en huvudräknings-superhjälte? Då har du kommit rätt! Här lär du dig smarta knep som gör matte roligt och enkelt. 
+          Kom ihåg: Öva lite varje dag, som när du tränar för att bli bra på fotboll! ⚽
+        </p>
+
+                 <div class="strategy-grid">
+           <!-- PLUS OCH MINUS -->
+           <details class="strategy-card">
+             <summary class="strategy-header">
+               <span class="emoji">➕➖</span>
+               <span class="title">Plus och minus - Dina nya superkrafter!</span>
+             </summary>
+             <div class="strategy-content">
+               <h4>🎯 Knep 1: Hitta dina vänner (komplettera till 10)</h4>
+               <p>Varje tal har en "vän" som gör det till 10! Lär dig dem utantill:</p>
+               <div class="friend-pairs">
+                 <span class="pair">1 + 9 = 10</span>
+                 <span class="pair">2 + 8 = 10</span>
+                 <span class="pair">3 + 7 = 10</span>
+                 <span class="pair">4 + 6 = 10</span>
+                 <span class="pair">5 + 5 = 10</span>
+               </div>
+               
+               <h5>Fler exempel med vänner:</h5>
+               <div class="example-grid">
+                 <div class="example">
+                   <strong>7 + 8 = ?</strong>
+                   <p>💡 7 behöver 3 för att bli 10. Ta 3 från 8, då blir det 7 + 3 + 5 = 15</p>
+                 </div>
+                 <div class="example">
+                   <strong>6 + 9 = ?</strong>
+                   <p>💡 6 behöver 4 för att bli 10. Ta 4 från 9, då blir det 6 + 4 + 5 = 15</p>
+                 </div>
+                 <div class="example">
+                   <strong>4 + 7 = ?</strong>
+                   <p>💡 4 behöver 6 för att bli 10. Ta 6 från 7, då blir det 4 + 6 + 1 = 11</p>
+                 </div>
+               </div>
+
+               <h4>🎯 Knep 2: Runda till hundra (komplettera till 100)</h4>
+               <p>När du lägger till större tal, tänk på att komma till "trevliga" tal som 60, 70, 80, 90, 100!</p>
+               
+               <div class="example-grid">
+                 <div class="example">
+                   <strong>58 + 27 = ?</strong>
+                   <p>💡 Metod 1: 58 + 2 = 60, sen 60 + 25 = 85</p>
+                   <p>💡 Metod 2: 58 + 30 = 88, sen 88 - 3 = 85</p>
+                 </div>
+                 <div class="example">
+                   <strong>73 + 19 = ?</strong>
+                   <p>💡 73 + 7 = 80, sen 80 + 12 = 92</p>
+                 </div>
+                 <div class="example">
+                   <strong>45 + 38 = ?</strong>
+                   <p>💡 45 + 5 = 50, sen 50 + 33 = 83</p>
+                 </div>
+               </div>
+
+               <h4>🎯 Knep 3: Flytta lika mycket (subtraktion)</h4>
+               <p>För subtraktion, tänk på att "flytta" talen så att det blir enklare att räkna!</p>
+               
+               <div class="example-grid">
+                 <div class="example">
+                   <strong>83 - 47 = ?</strong>
+                   <p>💡 83 - 50 = 33, sen 33 + 3 = 36</p>
+                   <p>Varför? För att 47 är 3 mindre än 50!</p>
+                 </div>
+                 <div class="example">
+                   <strong>92 - 36 = ?</strong>
+                   <p>💡 92 - 40 = 52, sen 52 + 4 = 56</p>
+                   <p>Varför? För att 36 är 4 mindre än 40!</p>
+                 </div>
+                 <div class="example">
+                   <strong>67 - 29 = ?</strong>
+                   <p>💡 67 - 30 = 37, sen 37 + 1 = 38</p>
+                   <p>Varför? För att 29 är 1 mindre än 30!</p>
+                 </div>
+               </div>
+
+               <h4>🎯 Knep 4: Använd dubbler och halver</h4>
+               <p>När du ser liknande tal, använd vad du redan vet!</p>
+               
+               <div class="example-grid">
+                 <div class="example">
+                   <strong>8 + 8 = 16, så 8 + 9 = ?</strong>
+                   <p>💡 8 + 8 = 16, sen 16 + 1 = 17</p>
+                 </div>
+                 <div class="example">
+                   <strong>7 + 7 = 14, så 7 + 6 = ?</strong>
+                   <p>💡 7 + 7 = 14, sen 14 - 1 = 13</p>
+                 </div>
+               </div>
+
+               <h4>🎯 Knep 5: Räkna med pengar</h4>
+               <p>Tänk på kronor och ören - det hjälper!</p>
+               
+               <div class="example-grid">
+                 <div class="example">
+                   <strong>25 + 37 = ?</strong>
+                   <p>💡 Tänk: 25 kr + 37 kr = 20 + 30 + 5 + 7 = 50 + 12 = 62 kr</p>
+                 </div>
+                 <div class="example">
+                   <strong>48 - 19 = ?</strong>
+                   <p>💡 Tänk: 48 kr - 19 kr = 48 - 20 + 1 = 28 + 1 = 29 kr</p>
+                 </div>
+               </div>
+
+               <div class="practice-tip">
+                 <strong>🎮 Öva så här:</strong> 
+                 <ul>
+                   <li>Börja med små tal (1-10), sen större</li>
+                   <li>Säg högt vad du tänker - det hjälper hjärnan!</li>
+                   <li>Rita talen på papper eller använd fingrar</li>
+                   <li>Öva med pengar - det är verkligt!</li>
+                   <li>Spela "räkna steg" när du går</li>
+                 </ul>
+               </div>
+             </div>
+           </details>
+
+                     <!-- GÅNGER -->
+           <details class="strategy-card">
+             <summary class="strategy-header">
+               <span class="emoji">✖️</span>
+               <span class="title">Gånger - Ditt magiska vapen!</span>
+             </summary>
+             <div class="strategy-content">
+               <h4>🎯 Knep 1: Dela upp stora tal (distributiva lagen)</h4>
+               <p>Bryt ned svåra tal i mindre, enklare bitar!</p>
+               
+               <div class="example-grid">
+                 <div class="example">
+                   <strong>14 × 6 = ?</strong>
+                   <p>💡 14 = 10 + 4</p>
+                   <p>10 × 6 = 60</p>
+                   <p>4 × 6 = 24</p>
+                   <p>60 + 24 = 84</p>
+                 </div>
+                 <div class="example">
+                   <strong>23 × 7 = ?</strong>
+                   <p>💡 23 = 20 + 3</p>
+                   <p>20 × 7 = 140</p>
+                   <p>3 × 7 = 21</p>
+                   <p>140 + 21 = 161</p>
+                 </div>
+                 <div class="example">
+                   <strong>16 × 8 = ?</strong>
+                   <p>💡 16 = 10 + 6</p>
+                   <p>10 × 8 = 80</p>
+                   <p>6 × 8 = 48</p>
+                   <p>80 + 48 = 128</p>
+                 </div>
+               </div>
+
+               <h4>🎯 Knep 2: Halvera och dubbla (smart trick)</h4>
+               <p>När ett tal är jämnt, kan du halvera det och dubbla det andra!</p>
+               
+               <div class="example-grid">
+                 <div class="example">
+                   <strong>25 × 28 = ?</strong>
+                   <p>💡 28 är jämnt, så halvera det: 28 ÷ 2 = 14</p>
+                   <p>Dubbla 25: 25 × 2 = 50</p>
+                   <p>50 × 14 = 700</p>
+                 </div>
+                 <div class="example">
+                   <strong>15 × 24 = ?</strong>
+                   <p>💡 24 är jämnt, så halvera det: 24 ÷ 2 = 12</p>
+                   <p>Dubbla 15: 15 × 2 = 30</p>
+                   <p>30 × 12 = 360</p>
+                 </div>
+                 <div class="example">
+                   <strong>35 × 16 = ?</strong>
+                   <p>💡 16 är jämnt, så halvera det: 16 ÷ 2 = 8</p>
+                   <p>Dubbla 35: 35 × 2 = 70</p>
+                   <p>70 × 8 = 560</p>
+                 </div>
+               </div>
+
+               <h4>🎯 Knep 3: Använd vad du redan vet</h4>
+               <p>Bygg vidare på tabellerna du kan!</p>
+               
+               <div class="example-grid">
+                 <div class="example">
+                   <strong>7 × 8 = ?</strong>
+                   <p>💡 Om du vet att 7 × 7 = 49</p>
+                   <p>49 + 7 = 56</p>
+                 </div>
+                 <div class="example">
+                   <strong>6 × 9 = ?</strong>
+                   <p>💡 Om du vet att 6 × 10 = 60</p>
+                   <p>60 - 6 = 54</p>
+                 </div>
+                 <div class="example">
+                   <strong>8 × 12 = ?</strong>
+                   <p>💡 Om du vet att 8 × 10 = 80</p>
+                   <p>80 + 16 = 96</p>
+                 </div>
+               </div>
+
+               <h4>🎯 Knep 4: Lär dig dina favorittal utantill</h4>
+               <div class="multiplication-tips">
+                 <h5>5-tabellen - Super enkel!</h5>
+                 <p>Alla slutar på 0 eller 5! 5, 10, 15, 20, 25, 30, 35, 40, 45, 50</p>
+                 
+                 <h5>9-tabellen - Fingertricket!</h5>
+                 <p>Håll upp 10 fingrar. För 9 × 3, böj ner det 3:e fingret. Du ser 2 fingrar + 7 fingrar = 27!</p>
+                 <p>9 × 1 = 09, 9 × 2 = 18, 9 × 3 = 27, 9 × 4 = 36, 9 × 5 = 45</p>
+                 <p>9 × 6 = 54, 9 × 7 = 63, 9 × 8 = 72, 9 × 9 = 81, 9 × 10 = 90</p>
+                 
+                 <h5>11-tabellen - Dubbla siffran!</h5>
+                 <p>11 × 7 = 77, 11 × 8 = 88, 11 × 9 = 99</p>
+                 <p>För större tal: 11 × 12 = 132 (1+2=3, lägg mellan 1 och 2)</p>
+                 
+                 <h5>2-tabellen - Dubbla bara!</h5>
+                 <p>2, 4, 6, 8, 10, 12, 14, 16, 18, 20</p>
+                 
+                 <h5>10-tabellen - Lägg bara till en nolla!</h5>
+                 <p>10, 20, 30, 40, 50, 60, 70, 80, 90, 100</p>
+               </div>
+
+               <h4>🎯 Knep 5: Räkna med pengar och lego</h4>
+               <p>Använd verkliga saker för att förstå!</p>
+               
+               <div class="example-grid">
+                 <div class="example">
+                   <strong>4 × 6 = ?</strong>
+                   <p>💡 Tänk: 4 godispåsar med 6 godisar i varje</p>
+                   <p>Rita 4 cirklar med 6 prickar i varje</p>
+                   <p>4 × 6 = 24 godisar</p>
+                 </div>
+                 <div class="example">
+                   <strong>3 × 8 = ?</strong>
+                   <p>💡 Tänk: 3 lådor med 8 äpplen i varje</p>
+                   <p>3 × 8 = 24 äpplen</p>
+                 </div>
+               </div>
+
+               <div class="practice-tip">
+                 <strong>🎮 Öva så här:</strong> 
+                 <ul>
+                   <li>Börja med 2, 5 och 10-tabellerna (lättast)</li>
+                   <li>Sen 3, 4, 6, 8, 9 (medel)</li>
+                   <li>Sist 7 och 11 (svårast)</li>
+                   <li>Rita multiplikationer med prickar eller cirklar</li>
+                   <li>Använd lego eller pengar för att "se" talen</li>
+                   <li>Spela "räkna fönster" - hur många fönster ser du?</li>
+                 </ul>
+               </div>
+             </div>
+           </details>
+
+                     <!-- DELAT -->
+           <details class="strategy-card">
+             <summary class="strategy-header">
+               <span class="emoji">➗</span>
+               <span class="title">Delat - Dela upp problemet!</span>
+             </summary>
+             <div class="strategy-content">
+                               <h4>🎯 Knep 1: Skala båda talen (gör dem enklare)</h4>
+                <p>Ibland kan du göra divisionen mycket enklare genom att "skala" båda talen - multiplicera eller dela båda med samma tal!</p>
+                
+                <div class="example-grid">
+                  <div class="example">
+                    <strong>276 ÷ 12 = ?</strong>
+                    <p>💡 <strong>Metod 1: Dela båda med 2</strong></p>
+                    <p>276 ÷ 2 = 138</p>
+                    <p>12 ÷ 2 = 6</p>
+                    <p>Nu har vi: 138 ÷ 6 = 23</p>
+                    <p><strong>Svar: 23</strong></p>
+                    
+                    <p>💡 <strong>Metod 2: Dela båda med 4</strong></p>
+                    <p>276 ÷ 4 = 69</p>
+                    <p>12 ÷ 4 = 3</p>
+                    <p>Nu har vi: 69 ÷ 3 = 23</p>
+                    <p><strong>Svar: 23</strong></p>
+                  </div>
+                  <div class="example">
+                    <strong>420 ÷ 6 = ?</strong>
+                    <p>💡 <strong>Dela båda med 10</strong></p>
+                    <p>420 ÷ 10 = 42</p>
+                    <p>6 ÷ 10 = 0,6</p>
+                    <p>Nu har vi: 42 ÷ 0,6</p>
+                    <p>Men det blir svårare! Låt oss prova annat...</p>
+                    
+                    <p>💡 <strong>Dela båda med 2</strong></p>
+                    <p>420 ÷ 2 = 210</p>
+                    <p>6 ÷ 2 = 3</p>
+                    <p>Nu har vi: 210 ÷ 3 = 70</p>
+                    <p><strong>Svar: 70</strong></p>
+                  </div>
+                  <div class="example">
+                    <strong>800 ÷ 4 = ?</strong>
+                    <p>💡 <strong>Dela båda med 100</strong></p>
+                    <p>800 ÷ 100 = 8</p>
+                    <p>4 ÷ 100 = 0,04</p>
+                    <p>Nu har vi: 8 ÷ 0,04 = 200</p>
+                    <p><strong>Svar: 200</strong></p>
+                    
+                    <p>💡 <strong>Enklare: Dela båda med 4</strong></p>
+                    <p>800 ÷ 4 = 200</p>
+                    <p>4 ÷ 4 = 1</p>
+                    <p>Nu har vi: 200 ÷ 1 = 200</p>
+                    <p><strong>Svar: 200</strong></p>
+                  </div>
+                </div>
+                
+                <h5>🎯 När fungerar skalning?</h5>
+                <div class="scaling-tips">
+                  <p><strong>✅ Bra att skala när:</strong></p>
+                  <ul>
+                    <li>Båda talen är jämna (kan delas med 2)</li>
+                    <li>Båda talen slutar på 0 (kan delas med 10)</li>
+                    <li>Båda talen har samma gemensamma faktor</li>
+                    <li>Du vill göra talen mindre och enklare</li>
+                  </ul>
+                  
+                  <p><strong>❌ Undvik skalning när:</strong></p>
+                  <ul>
+                    <li>Ett tal blir decimal (som 0,6) - det blir svårare!</li>
+                    <li>Du inte är säker på vad du gör</li>
+                    <li>Det enkla talet redan är enkelt (som 1, 2, 3)</li>
+                  </ul>
+                </div>
+                
+                <h5>🎯 Prova själv!</h5>
+                <div class="practice-examples">
+                  <p><strong>Övning 1:</strong> 144 ÷ 8 = ?</p>
+                  <p>💡 <strong>Tips:</strong> Båda är jämna! Dela med 2: 72 ÷ 4 = 18</p>
+                  
+                  <p><strong>Övning 2:</strong> 300 ÷ 15 = ?</p>
+                  <p>💡 <strong>Tips:</strong> Båda slutar på 0! Dela med 5: 60 ÷ 3 = 20</p>
+                  
+                  <p><strong>Övning 3:</strong> 168 ÷ 12 = ?</p>
+                  <p>💡 <strong>Tips:</strong> Båda är jämna! Dela med 4: 42 ÷ 3 = 14</p>
+                </div>
+
+               <h4>🎯 Knep 2: Dela upp i mindre bitar</h4>
+               <p>Bryt ned stora tal i mindre, enklare bitar!</p>
+               
+               <div class="example-grid">
+                 <div class="example">
+                   <strong>96 ÷ 4 = ?</strong>
+                   <p>💡 96 = 80 + 16</p>
+                   <p>80 ÷ 4 = 20</p>
+                   <p>16 ÷ 4 = 4</p>
+                   <p>20 + 4 = 24</p>
+                 </div>
+                 <div class="example">
+                   <strong>84 ÷ 6 = ?</strong>
+                   <p>💡 84 = 60 + 24</p>
+                   <p>60 ÷ 6 = 10</p>
+                   <p>24 ÷ 6 = 4</p>
+                   <p>10 + 4 = 14</p>
+                 </div>
+                 <div class="example">
+                   <strong>72 ÷ 8 = ?</strong>
+                   <p>💡 72 = 40 + 32</p>
+                   <p>40 ÷ 8 = 5</p>
+                   <p>32 ÷ 8 = 4</p>
+                   <p>5 + 4 = 9</p>
+                 </div>
+               </div>
+
+               <h4>🎯 Knep 3: Använd multiplikation för att kontrollera</h4>
+               <p>Division är bara "baklänges multiplikation"!</p>
+               
+               <div class="example-grid">
+                 <div class="example">
+                   <strong>72 ÷ 8 = ?</strong>
+                   <p>💡 Vad gånger 8 blir 72?</p>
+                   <p>8 × 9 = 72, så svaret är 9!</p>
+                 </div>
+                 <div class="example">
+                   <strong>56 ÷ 7 = ?</strong>
+                   <p>💡 Vad gånger 7 blir 56?</p>
+                   <p>7 × 8 = 56, så svaret är 8!</p>
+                 </div>
+                 <div class="example">
+                   <strong>45 ÷ 5 = ?</strong>
+                   <p>💡 Vad gånger 5 blir 45?</p>
+                   <p>5 × 9 = 45, så svaret är 9!</p>
+                 </div>
+               </div>
+
+               <h4>🎯 Knep 4: Använd dina favorittal</h4>
+               <p>Lär dig division med enkla tal först!</p>
+               
+               <div class="division-tips">
+                 <h5>Division med 2 - Halvera bara!</h5>
+                 <p>8 ÷ 2 = 4, 10 ÷ 2 = 5, 16 ÷ 2 = 8, 20 ÷ 2 = 10</p>
+                 
+                 <h5>Division med 5 - Använd 5-tabellen!</h5>
+                 <p>10 ÷ 5 = 2, 15 ÷ 5 = 3, 20 ÷ 5 = 4, 25 ÷ 5 = 5</p>
+                 
+                 <h5>Division med 10 - Ta bort en nolla!</h5>
+                 <p>20 ÷ 10 = 2, 30 ÷ 10 = 3, 40 ÷ 10 = 4, 50 ÷ 10 = 5</p>
+                 
+                 <h5>Division med 4 - Halvera två gånger!</h5>
+                 <p>8 ÷ 4 = 2 (8 ÷ 2 = 4, 4 ÷ 2 = 2)</p>
+                 <p>12 ÷ 4 = 3 (12 ÷ 2 = 6, 6 ÷ 2 = 3)</p>
+                 <p>16 ÷ 4 = 4 (16 ÷ 2 = 8, 8 ÷ 2 = 4)</p>
+               </div>
+
+               <h4>🎯 Knep 5: Räkna med verkliga saker</h4>
+               <p>Använd pengar, godis eller lego för att förstå!</p>
+               
+               <div class="example-grid">
+                 <div class="example">
+                   <strong>12 ÷ 3 = ?</strong>
+                   <p>💡 Tänk: 12 godisar ska delas mellan 3 barn</p>
+                   <p>Varje barn får 4 godisar</p>
+                   <p>12 ÷ 3 = 4</p>
+                 </div>
+                 <div class="example">
+                   <strong>20 ÷ 4 = ?</strong>
+                   <p>💡 Tänk: 20 kr ska delas i 4 lika delar</p>
+                   <p>Varje del blir 5 kr</p>
+                   <p>20 ÷ 4 = 5</p>
+                 </div>
+                 <div class="example">
+                   <strong>15 ÷ 5 = ?</strong>
+                   <p>💡 Tänk: 15 lego-klossar ska delas i 5 högar</p>
+                   <p>Varje hög får 3 klossar</p>
+                   <p>15 ÷ 5 = 3</p>
+                 </div>
+               </div>
+
+               <h4>🎯 Knep 6: Uppskatta först</h4>
+               <p>Gissa ungefär vad svaret borde vara!</p>
+               
+               <div class="example-grid">
+                 <div class="example">
+                   <strong>78 ÷ 6 = ?</strong>
+                   <p>💡 Uppskattning: 78 är nära 72</p>
+                   <p>72 ÷ 6 = 12</p>
+                   <p>78 - 72 = 6, så 6 ÷ 6 = 1</p>
+                   <p>12 + 1 = 13</p>
+                 </div>
+                 <div class="example">
+                   <strong>95 ÷ 7 = ?</strong>
+                   <p>💡 Uppskattning: 95 är nära 91</p>
+                   <p>91 ÷ 7 = 13</p>
+                   <p>95 - 91 = 4, så 4 ÷ 7 ≈ 0,5</p>
+                   <p>13 + 0,5 = 13,5</p>
+                 </div>
+               </div>
+
+               <div class="practice-tip">
+                 <strong>🎮 Öva så här:</strong> 
+                 <ul>
+                   <li>Börja med jämna tal som 2, 4, 5, 10 (lättast)</li>
+                   <li>Sen svårare som 3, 6, 8, 9</li>
+                   <li>Använd pengar eller godis för att "se" divisionen</li>
+                   <li>Rita cirklar och dela upp dem</li>
+                   <li>Kontrollera alltid med multiplikation</li>
+                   <li>Spela "dela godis" med kompisar</li>
+                 </ul>
+               </div>
+             </div>
+           </details>
+
+                     <!-- PROCENT -->
+           <details class="strategy-card">
+             <summary class="strategy-header">
+               <span class="emoji">💯</span>
+               <span class="title">Procent - Dina pengar och rabatter!</span>
+             </summary>
+             <div class="strategy-content">
+               <h4>🎯 Knep 1: Lär dig dina procent-vänner</h4>
+               <div class="percent-friends">
+                 <h5>10% - Super enkelt!</h5>
+                 <p>Dela med 10 (flytta kommatecknet ett steg vänster)</p>
+                 <p>10% av 50 = 5, 10% av 120 = 12, 10% av 200 = 20</p>
+                 
+                 <h5>5% - Hälften av 10%</h5>
+                 <p>5% av 50 = 2,5, 5% av 120 = 6, 5% av 200 = 10</p>
+                 
+                 <h5>1% - Dela med 100</h5>
+                 <p>1% av 50 = 0,5, 1% av 120 = 1,2, 1% av 200 = 2</p>
+                 
+                 <h5>25% - En fjärdedel</h5>
+                 <p>25% av 100 = 25, 25% av 80 = 20, 25% av 60 = 15</p>
+                 
+                 <h5>50% - Hälften</h5>
+                 <p>50% av 100 = 50, 50% av 80 = 40, 50% av 60 = 30</p>
+               </div>
+
+               <h4>🎯 Knep 2: Kombinera procent</h4>
+               <p>Bygg större procent av mindre bitar!</p>
+               
+               <div class="example-grid">
+                 <div class="example">
+                   <strong>15% av 200 = ?</strong>
+                   <p>💡 15% = 10% + 5%</p>
+                   <p>10% av 200 = 20</p>
+                   <p>5% av 200 = 10</p>
+                   <p>20 + 10 = 30</p>
+                 </div>
+                 <div class="example">
+                   <strong>35% av 80 = ?</strong>
+                   <p>💡 35% = 25% + 10%</p>
+                   <p>25% av 80 = 20</p>
+                   <p>10% av 80 = 8</p>
+                   <p>20 + 8 = 28</p>
+                 </div>
+                 <div class="example">
+                   <strong>16% av 150 = ?</strong>
+                   <p>💡 16% = 10% + 5% + 1%</p>
+                   <p>10% av 150 = 15</p>
+                   <p>5% av 150 = 7,5</p>
+                   <p>1% av 150 = 1,5</p>
+                   <p>15 + 7,5 + 1,5 = 24</p>
+                 </div>
+               </div>
+
+               <h4>🎯 Knep 3: Rabatt och ökning</h4>
+               <p>Lär dig skillnaden mellan att ta bort och lägga till!</p>
+               
+               <div class="example-grid">
+                 <div class="example">
+                   <strong>20% rabatt på 100 kr</strong>
+                   <p>💡 20% av 100 = 20 kr rabatt</p>
+                   <p>100 - 20 = 80 kr</p>
+                   <p>Du betalar 80 kr</p>
+                 </div>
+                 <div class="example">
+                   <strong>15% ökning på 80 kr</strong>
+                   <p>💡 15% av 80 = 12 kr ökning</p>
+                   <p>80 + 12 = 92 kr</p>
+                   <p>Det kostar 92 kr</p>
+                 </div>
+                 <div class="example">
+                   <strong>30% rabatt på 60 kr</strong>
+                   <p>💡 30% = 10% + 10% + 10%</p>
+                   <p>10% av 60 = 6 kr</p>
+                   <p>30% av 60 = 18 kr rabatt</p>
+                   <p>60 - 18 = 42 kr</p>
+                 </div>
+               </div>
+
+               <h4>🎯 Knep 4: Räkna med pengar</h4>
+               <p>Procent är perfekt för att förstå pengar!</p>
+               
+               <div class="example-grid">
+                 <div class="example">
+                   <strong>Du har 50 kr och får 10% ränta</strong>
+                   <p>💡 10% av 50 = 5 kr ränta</p>
+                   <p>50 + 5 = 55 kr</p>
+                   <p>Nu har du 55 kr</p>
+                 </div>
+                 <div class="example">
+                   <strong>En tröja kostar 200 kr, 25% rabatt</strong>
+                   <p>💡 25% av 200 = 50 kr rabatt</p>
+                   <p>200 - 50 = 150 kr</p>
+                   <p>Tröjan kostar 150 kr</p>
+                 </div>
+                 <div class="example">
+                   <strong>Du tjänar 100 kr och får 5% löneökning</strong>
+                   <p>💡 5% av 100 = 5 kr ökning</p>
+                   <p>100 + 5 = 105 kr</p>
+                   <p>Nu tjänar du 105 kr</p>
+                 </div>
+               </div>
+
+               <h4>🎯 Knep 5: Använd bråk för att förstå</h4>
+               <p>Procent är bara bråk med 100 som nämnare!</p>
+               
+               <div class="fraction-tips">
+                 <h5>Vanliga procent som bråk:</h5>
+                 <p>10% = 1/10, 25% = 1/4, 50% = 1/2, 75% = 3/4</p>
+                 <p>20% = 1/5, 33% ≈ 1/3, 66% ≈ 2/3</p>
+                 
+                 <h5>Exempel med bråk:</h5>
+                 <p>25% av 80 = 1/4 av 80 = 80 ÷ 4 = 20</p>
+                 <p>50% av 60 = 1/2 av 60 = 60 ÷ 2 = 30</p>
+                 <p>10% av 90 = 1/10 av 90 = 90 ÷ 10 = 9</p>
+               </div>
+
+               <h4>🎯 Knep 6: Uppskatta först</h4>
+               <p>Gissa ungefär vad svaret borde vara!</p>
+               
+               <div class="example-grid">
+                 <div class="example">
+                   <strong>23% av 78 = ?</strong>
+                   <p>💡 Uppskattning: 23% är nära 25%</p>
+                   <p>25% av 80 = 20</p>
+                   <p>23% av 78 ≈ 18</p>
+                 </div>
+                 <div class="example">
+                   <strong>17% av 120 = ?</strong>
+                   <p>💡 Uppskattning: 17% är nära 20%</p>
+                   <p>20% av 120 = 24</p>
+                   <p>17% av 120 ≈ 20</p>
+                 </div>
+               </div>
+
+               <div class="practice-tip">
+                 <strong>🎮 Öva så här:</strong> 
+                 <ul>
+                   <li>Tänk på dina pengar och ränta</li>
+                   <li>Kolla rabatter i butiker</li>
+                   <li>Räkna ut hur mycket du sparar</li>
+                   <li>Använd bråk för att förstå procent</li>
+                   <li>Uppskatta först, räkna sedan exakt</li>
+                   <li>Spela "procent-lek" med kompisar</li>
+                 </ul>
+               </div>
+             </div>
+           </details>
+        </div>
+
+        <!-- ALLMÄNNA TIPS -->
+        <div class="general-tips">
+          <h3>🌟 Superhjältens träningsplan</h3>
+          <div class="tips-grid">
+            <div class="tip-card">
+              <h4>⏰ När ska du öva?</h4>
+              <ul>
+                <li>5-10 minuter varje dag</li>
+                <li>Bäst på morgonen när hjärnan är pigg</li>
+                <li>Ta pauser - hjärnan behöver vila!</li>
+              </ul>
+            </div>
+            <div class="tip-card">
+              <h4>🧠 Hur lär du dig bäst?</h4>
+              <ul>
+                <li>Säg högt vad du tänker</li>
+                <li>Rita eller rita med fingrarna</li>
+                <li>Använd verkliga saker (lego, pengar)</li>
+                <li>Fira när du får rätt!</li>
+              </ul>
+            </div>
+            <div class="tip-card">
+              <h4>🎯 När är du redo för nästa nivå?</h4>
+              <ul>
+                <li>När du får 8-9 rätt av 10</li>
+                <li>När det känns lätt och roligt</li>
+                <li>När du inte behöver tänka så länge</li>
+              </ul>
+            </div>
+            <div class="tip-card">
+              <h4>🚀 Prova dessa roliga övningar!</h4>
+              <ul>
+                <li>Räkna steg när du går</li>
+                <li>Räkna pengar i plånboken</li>
+                <li>Räkna tiden till nästa aktivitet</li>
+                <li>Spela mattespel med kompisar</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="motivation">
+          <h3>💪 Kom ihåg!</h3>
+          <p>
+            Alla stora matematiker började precis som du - med små steg! 
+            Varje gång du övar blir du lite bättre. Det är som att bygga muskler - 
+            det tar tid men det fungerar! Du är redan en superhjälte som vågar utmana dig själv! 🌟
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS TAB -->
+    <section id="tab-settings" class="tab-panel" tabindex="0" hidden>
+      <form id="settingsForm" class="card settings">
+        <h2>Inställningar</h2>
+        <fieldset>
+          <legend>Räknesätt</legend>
+          <label><input type="checkbox" name="ops" value="+" checked> Addition</label>
+          <label><input type="checkbox" name="ops" value="-" checked> Subtraktion</label>
+          <label><input type="checkbox" name="ops" value="×" checked> Multiplikation</label>
+          <label><input type="checkbox" name="ops" value="÷" checked> Division</label>
+          <label><input type="checkbox" name="ops" value="%" checked> Procent</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Svårighetsgrad</legend>
+          <label><input type="radio" name="difficulty" value="easy"> Lätt</label>
+          <label><input type="radio" name="difficulty" value="medium" checked> Medel</label>
+          <label><input type="radio" name="difficulty" value="hard"> Svår</label>
+          <label><input type="radio" name="difficulty" value="custom"> Eget intervall</label>
+          <div class="grid-2 custom-range" id="customRange" hidden>
+            <label>Min
+              <input type="number" name="min" value="1" min="0" max="9999" />
+            </label>
+            <label>Max
+              <input type="number" name="max" value="100" min="1" max="99999" />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Procentuppgifter</legend>
+          <label><input type="checkbox" name="pctKinds" value="of" checked> X% av Y</label>
+          <label><input type="checkbox" name="pctKinds" value="change" checked> Procentuell förändring</label>
+          <label><input type="checkbox" name="pctKinds" value="reverse"> Baklänges procent</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Session</legend>
+          <label>Antal uppgifter
+            <input type="number" name="roundSize" value="10" min="5" max="50">
+          </label>
+          <label>Tidsbegränsning per uppgift (sek, 0 = av)
+            <input type="number" name="timeLimit" value="0" min="0" max="120">
+          </label>
+          <label><input type="checkbox" name="sounds" checked> Ljudfeedback</label>
+          <label><input type="checkbox" name="bigText"> Större text</label>
+          <label><input type="checkbox" name="colorBlind"> Färgblindläge</label>
+          <label>Tema
+            <select name="theme">
+              <option value="light">Ljust</option>
+              <option value="dark">Mörkt</option>
+              <option value="auto" selected>Auto</option>
+            </select>
+          </label>
+        </fieldset>
+
+        <div class="actions">
+          <button type="submit" class="btn primary">Spara inställningar 💾</button>
+          <button type="button" id="resetDefaults" class="btn danger">Återställ standard</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Byggt med kärlek för huvudräkning. Tangenter: <kbd>Enter</kbd> svara, <kbd>H</kbd> tips, <kbd>S</kbd> start, <kbd>K</kbd> hoppa över.</p>
+  </footer>
+
+  <!-- Global felhanterare -->
+  <script>
+    // Fånga ohanterade fel
+    window.addEventListener('error', function(event) {
+      console.error('Ohanterat fel:', event.error);
+      
+      // Visa användarvänligt felmeddelande
+      try {
+        const errorDiv = document.getElementById('error-message') || createGlobalErrorElement();
+        errorDiv.textContent = `Ett oväntat fel uppstod: ${event.error?.message || 'Okänt fel'}`;
+        errorDiv.style.display = 'block';
+        
+        // Dölj efter 8 sekunder
+        setTimeout(() => {
+          errorDiv.style.display = 'none';
+        }, 8000);
+      } catch (displayError) {
+        console.error('Kunde inte visa felmeddelande:', displayError);
+      }
+    });
+    
+    // Fånga ohanterade Promise-fel
+    window.addEventListener('unhandledrejection', function(event) {
+      console.error('Ohanterat Promise-fel:', event.reason);
+      
+      try {
+        const errorDiv = document.getElementById('error-message') || createGlobalErrorElement();
+        errorDiv.textContent = `Ett fel uppstod: ${event.reason?.message || 'Okänt fel'}`;
+        errorDiv.style.display = 'block';
+        
+        setTimeout(() => {
+          errorDiv.style.display = 'none';
+        }, 8000);
+      } catch (displayError) {
+        console.error('Kunde inte visa felmeddelande:', displayError);
+      }
+    });
+    
+    function createGlobalErrorElement() {
+      const errorDiv = document.createElement('div');
+      errorDiv.id = 'error-message';
+      errorDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #ff4444;
+        color: white;
+        padding: 15px;
+        border-radius: 8px;
+        z-index: 10000;
+        max-width: 300px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        display: none;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.4;
+      `;
+      document.body.appendChild(errorDiv);
+      return errorDiv;
+    }
+  </script>
+  
+  <script src="js/utils.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/tips.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
